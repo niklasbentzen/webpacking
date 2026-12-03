@@ -13,6 +13,12 @@ import {
   ACTIVITY_TYPE_ICONS,
   getActivityTypeColor,
 } from "../../lib/activityTypes";
+import { fetchWithRetry, mapWithConcurrency } from "../../lib/httpRetry";
+
+// How many route geojson files to fetch at once. Fetching all of them in
+// parallel (one request per activity) is what triggers 429s from the
+// server once a trip has more than a handful of stages.
+const GEOJSON_FETCH_CONCURRENCY = 5;
 
 const TripLayer = forwardRef(function TripLayer(
   {
@@ -26,10 +32,14 @@ const TripLayer = forwardRef(function TripLayer(
     fitBounds = true,
     paddingTopLeft = [20, 20],
     paddingBottomRight = [20, 20],
+    onProgress,
   },
   ref,
 ) {
   const map = useMap();
+
+  const onProgressRef = useRef(onProgress);
+  onProgressRef.current = onProgress;
 
   const tripRef = useRef({
     group: L.featureGroup(),
@@ -204,27 +214,38 @@ const TripLayer = forwardRef(function TripLayer(
       trip.layersByStage.clear();
       trip.boundsByStage.clear();
 
-      const results = await Promise.all(
-        activities.map(async (activity) => {
-          if (cancelled) return null;
-          const file = activity.geoJSONSmall || activity.geoJSON;
-          if (!file) return null;
+      const total = activities.length;
+      let loaded = 0;
+      onProgressRef.current?.(0, total);
 
-          const cacheKey = `${activity.id}:${file}`;
-          if (geoJSONCache.current.has(cacheKey)) {
-            return { activity, data: geoJSONCache.current.get(cacheKey) };
+      const results = await mapWithConcurrency(
+        activities,
+        GEOJSON_FETCH_CONCURRENCY,
+        async (activity) => {
+          try {
+            if (cancelled) return null;
+            const file = activity.geoJSONSmall || activity.geoJSON;
+            if (!file) return null;
+
+            const cacheKey = `${activity.id}:${file}`;
+            if (geoJSONCache.current.has(cacheKey)) {
+              return { activity, data: geoJSONCache.current.get(cacheKey) };
+            }
+
+            const url = pb.files.getURL(activity, file);
+            if (!url) return null;
+
+            const res = await fetchWithRetry(url);
+            if (!res.ok) return null;
+
+            const data = await res.json();
+            geoJSONCache.current.set(cacheKey, data);
+            return { activity, data };
+          } finally {
+            loaded += 1;
+            onProgressRef.current?.(loaded, total);
           }
-
-          const url = pb.files.getURL(activity, file);
-          if (!url) return null;
-
-          const res = await fetch(url);
-          if (!res.ok) return null;
-
-          const data = await res.json();
-          geoJSONCache.current.set(cacheKey, data);
-          return { activity, data };
-        }),
+        },
       );
 
       if (cancelled) return;

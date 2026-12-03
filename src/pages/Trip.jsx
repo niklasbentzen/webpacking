@@ -47,6 +47,7 @@ export default function Trip() {
   const { isLoggedIn, logout } = useAuth();
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [lastInReachPoint, setLastInReachPoint] = useState(null);
+  const [routeLoadProgress, setRouteLoadProgress] = useState(null);
 
   const isMoving =
     lastInReachPoint != null &&
@@ -105,8 +106,18 @@ export default function Trip() {
             selectedActivity={selectedActivity}
             setSelectedActivity={setSelectedActivity}
             paddingBottomRight={[20, 320]}
+            onProgress={(loaded, total) =>
+              setRouteLoadProgress(total > 0 ? { loaded, total } : null)
+            }
           />
         </Map>
+
+        {routeLoadProgress && routeLoadProgress.loaded < routeLoadProgress.total && (
+          <div className={s.mapLoading}>
+            <span className={s.mapLoadingSpinner} />
+            Loading routes {routeLoadProgress.loaded}/{routeLoadProgress.total}
+          </div>
+        )}
 
         <div className={`${s.mapControls}`}>
           {trip?.active && (

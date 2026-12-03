@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useMap } from "react-leaflet";
 import L from "leaflet";
 import { pb } from "../../lib/pb";
+import { fetchWithRetry } from "../../lib/httpRetry";
 
 export default function PlannedRoute({ trip }) {
   const map = useMap();
@@ -26,7 +27,7 @@ export default function PlannedRoute({ trip }) {
 
     (async () => {
       try {
-        const res = await fetch(url);
+        const res = await fetchWithRetry(url);
         if (!res.ok)
           throw new Error(`Failed to fetch planned GeoJSON (${res.status})`);
 

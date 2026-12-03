@@ -11,6 +11,7 @@ import {
 } from "../lib/stageFormatters";
 import { fetchActivitiesForStage } from "../lib/activities";
 import { fetchHaikuFromStageId } from "../lib/haiku";
+import { markdownComponents } from "../lib/markdownComponents";
 
 import {
   ArrowUpRightIcon,
@@ -113,7 +114,7 @@ export default function Stage() {
       </div>
 
       <div className={s.body}>
-        <ReactMarkdown>
+        <ReactMarkdown components={markdownComponents}>
           {stage?.body ?? "No additional information for this stage."}
         </ReactMarkdown>
       </div>

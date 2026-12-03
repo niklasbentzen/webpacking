@@ -1,0 +1,28 @@
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 160px;
+
+  border-radius: 6px;
+  border: 1px solid var(--b);
+  background: var(--bg-light);
+  color: var(--text-faded);
+  font-size: 0.8em;
+}
+
+.loading {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}

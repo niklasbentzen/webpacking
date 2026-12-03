@@ -17,6 +17,7 @@ import {
 import { fetchHaikuFromStageId, deleteHaiku } from "../../lib/haiku";
 import { formatDuration, formatDate } from "../../lib/stageFormatters";
 import { deleteStageImage } from "../../lib/stageImages";
+import { markdownComponents } from "../../lib/markdownComponents";
 
 import {
   ArrowLeftIcon,
@@ -599,7 +600,9 @@ export default function AdminStage() {
           </button>
         </div>
         <div className={s.storyPreview}>
-          <ReactMarkdown>{stage?.body || "No story yet…"}</ReactMarkdown>
+          <ReactMarkdown components={markdownComponents}>
+            {stage?.body || "No story yet…"}
+          </ReactMarkdown>
         </div>
       </div>
 

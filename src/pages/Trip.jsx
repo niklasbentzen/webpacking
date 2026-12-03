@@ -20,6 +20,7 @@ import {
 } from "@phosphor-icons/react";
 
 import { fetchTripBySlugWithAll, summarizeTripFromStages } from "../lib/trips";
+import { markdownComponents } from "../lib/markdownComponents";
 import { formatDateRange } from "../lib/stageFormatters";
 import Map from "../components/Map/Map";
 import TripLayer from "../components/Map/TripLayer";
@@ -251,7 +252,9 @@ export default function Trip() {
           </div>
           {trip?.description && (
             <div className={s.description}>
-              <ReactMarkdown>{trip.description}</ReactMarkdown>
+              <ReactMarkdown components={markdownComponents}>
+                {trip.description}
+              </ReactMarkdown>
             </div>
           )}
         </section>

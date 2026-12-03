@@ -4,6 +4,7 @@ import { XIcon } from "@phosphor-icons/react";
 
 import { fetchHaikuFromStageId } from "../../lib/haiku";
 import { formatDateRange, formatDate } from "../../lib/stageFormatters";
+import { markdownComponents } from "../../lib/markdownComponents";
 
 import s from "./StageModal.module.css";
 
@@ -71,7 +72,9 @@ export default function StageModal({ stage, open, onClose }) {
 
           {stage?.body && (
             <div className={s.story}>
-              <ReactMarkdown>{stage.body}</ReactMarkdown>
+              <ReactMarkdown components={markdownComponents}>
+                {stage.body}
+              </ReactMarkdown>
             </div>
           )}
         </div>

@@ -26,6 +26,34 @@ export async function fetchWithRetry(
   }
 }
 
+// A simple counting semaphore for gating concurrency across call sites that
+// don't share a single list to run mapWithConcurrency over (e.g. a bunch of
+// independently-mounted <img> elements).
+export function createSemaphore(limit) {
+  let active = 0;
+  const queue = [];
+
+  function runNext() {
+    if (active >= limit || queue.length === 0) return;
+    active += 1;
+    const resolve = queue.shift();
+    resolve();
+  }
+
+  return {
+    acquire() {
+      return new Promise((resolve) => {
+        queue.push(resolve);
+        runNext();
+      });
+    },
+    release() {
+      active -= 1;
+      runNext();
+    },
+  };
+}
+
 // Like Promise.all(items.map(fn)), but runs at most `limit` calls at once.
 export async function mapWithConcurrency(items, limit, fn) {
   const results = new Array(items.length);

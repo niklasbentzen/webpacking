@@ -3,6 +3,7 @@ import ReactMarkdown from "react-markdown";
 
 import { fetchHaikuFromStageId } from "../../lib/haiku";
 import { formatDate } from "../../lib/stageFormatters";
+import { markdownComponents } from "../../lib/markdownComponents";
 
 import s from "./Story.module.css";
 
@@ -30,7 +31,9 @@ export default function Story({ stage }) {
 
         {stage?.body && (
           <div className={s.story}>
-            <ReactMarkdown>{stage.body}</ReactMarkdown>
+            <ReactMarkdown components={markdownComponents}>
+              {stage.body}
+            </ReactMarkdown>
           </div>
         )}
       </div>

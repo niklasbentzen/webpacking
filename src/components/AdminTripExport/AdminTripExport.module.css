@@ -1,0 +1,53 @@
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  cursor: pointer;
+}
+
+.option:has(input:disabled) {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.option input[type="checkbox"],
+.option input[type="radio"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--p);
+}
+
+.group {
+  margin: 0;
+  gap: 0.75em;
+  min-width: 0;
+}
+
+.group legend {
+  float: left;
+  padding: 0;
+  font-size: 0.72em;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-faded);
+}
+
+.notes {
+  font-size: 0.82em;
+  color: var(--text-faded);
+}
+
+.notes summary {
+  cursor: pointer;
+}
+
+.notes ul {
+  margin: 0.5em 0 0;
+  padding-left: 1.2em;
+  max-height: 240px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}

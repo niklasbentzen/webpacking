@@ -17,6 +17,7 @@
     "@tmcw/togeojson": "^7.1.2",
     "@turf/simplify": "^7.3.3",
     "@we-gold/gpxjs": "^1.1.0",
+    "fflate": "^0.8.4",
     "fit-file-parser": "^2.3.3",
     "leaflet": "^1.9.4",
     "leaflet-gpx": "^2.2.0",

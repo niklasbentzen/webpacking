@@ -12,6 +12,7 @@ import { createStage } from "../../lib/stages";
 import { processPlannedRouteGpx } from "../../lib/activities";
 import s from "./Admin.module.css";
 import AdminStageStats from "../../components/AdminStageStats/AdminStageStats";
+import AdminTripExport from "../../components/AdminTripExport/AdminTripExport";
 import {
   ArrowLeftIcon,
   PlusIcon,
@@ -433,6 +434,9 @@ export default function AdminTrip() {
           </button>
         )}
       </div>
+
+      {/* ── Export ── */}
+      <AdminTripExport trip={trip} />
 
       {/* ── Planned route ── */}
       <div className={s.section}>
